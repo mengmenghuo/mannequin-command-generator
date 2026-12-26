@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的世界玩家模型指令生成器</title>
+<style>
+  :root {
+    --bg: #f4f5f7;
+    --card: #ffffff;
+    --border: #e1e4e8;
+    --text: #1f2328;
+    --muted: #6a737d;
+    --accent: #2f8f5b;
+    --accent-h: #27794d;
+    --danger: #d13435;
+    --warn: #9a6700;
+    --code-bg: #f6f8fa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.6 system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+  .topbar { background: var(--card); border-bottom: 1px solid var(--border); }
+  .topbar .wrap { padding-top: 18px; padding-bottom: 18px; }
+  h1 { font-size: 20px; margin: 0; font-weight: 600; }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 420px minmax(0, 1fr);
+    gap: 24px;
+    padding-top: 24px;
+    padding-bottom: 40px;
+    align-items: start;
+  }
+  .col { display: grid; gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .card-head h2 { font-size: 15px; margin: 0; font-weight: 600; }
+
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+  .field > label { display: block; font-weight: 500; margin-bottom: 6px; }
+  .req { color: var(--danger); }
+  .row { display: flex; gap: 8px; }
+  input[type="text"], input[type="number"], select {
+    width: 100%;
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font: inherit;
+    background: #fff;
+    color: inherit;
+  }
+  input[type="number"] { padding-right: 4px; }
+  input:focus, select:focus { outline: 2px solid #bfe3cf; border-color: var(--accent); outline-offset: 0; }
+  input.invalid { border-color: var(--danger); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid2 label { display: block; font-weight: 500; margin-bottom: 6px; }
+  .grid2 .field { margin-bottom: 0; }
+  .error { margin: 6px 0 0; font-size: 12px; color: var(--danger); }
+  .error:empty { display: none; }
+
+  .segmented { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; margin-bottom: 14px; }
+  .segmented label { padding: 6px 14px; font-weight: 500; cursor: pointer; background: #fff; }
+  .segmented label + label { border-left: 1px solid var(--border); }
+  .segmented input { position: absolute; opacity: 0; pointer-events: none; }
+  .segmented label:has(input:checked) { background: var(--accent); color: #fff; }
+
+  .skin-status {
+    display: none;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 6px;
+    background: #f6f8fa;
+    border: 1px solid var(--border);
+    font-size: 13px;
+    margin-bottom: 14px;
+  }
+  .skin-status.show { display: flex; }
+  .skin-status.err { background: #fdf3f2; border-color: #f1c4c2; color: var(--danger); }
+  .skin-status img { width: 40px; height: 40px; image-rendering: pixelated; border-radius: 4px; flex: none; background: #e9ecef; }
+  .skin-status .meta { word-break: break-all; }
+  .tag { font-size: 12px; color: var(--muted); }
+
+  .check { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .check input { width: 16px; height: 16px; accent-color: var(--accent); margin: 0; }
+
+  details summary { cursor: pointer; color: var(--accent-h); font-size: 13px; margin-bottom: 6px; }
+  .form-actions { display: flex; justify-content: flex-end; }
+
+  .btn {
+    height: 36px;
+    padding: 0 16px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--text);
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn:hover { background: #f3f4f6; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { background: var(--accent-h); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn:disabled:hover { background: var(--accent); }
+
+  .badge { font-size: 12px; padding: 2px 10px; border-radius: 999px; background: #eaecef; color: var(--muted); white-space: nowrap; }
+  .badge.ok { background: #e3f4ea; color: var(--accent-h); }
+  .badge.loading { background: #e8effd; color: #2457b8; }
+  .cmd {
+    margin: 0;
+    padding: 16px;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font: 13px/1.7 ui-monospace, Consolas, "Courier New", monospace;
+    white-space: pre-wrap;
+    word-break: break-all;
+    min-height: 160px;
+  }
+  .cmd.pending { color: var(--muted); }
+  .output-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+  .meta { font-size: 12px; color: var(--muted); }
+  .meta.warn { color: var(--warn); }
+  .issues { margin: 12px 0 0; padding: 10px 12px 10px 30px; border-radius: 6px; background: #fff8e6; border: 1px solid #f3dfa8; font-size: 13px; color: #7a4f00; }
+  .issues:empty { display: none; }
+
+  @media (max-width: 960px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <h1>我的世界玩家模型指令生成器</h1>
+  </div>
+</header>
+
+<main class="wrap layout">
+  <form id="form" class="col" novalidate autocomplete="off">
+    <section class="card">
+      <div class="card-head"><h2>玩家皮肤</h2></div>
+
+      <div class="segmented" role="radiogroup" aria-label="皮肤数据来源">
+        <label><input type="radio" name="source" value="online" checked>在线获取</label>
+        <label><input type="radio" name="source" value="manual">手动填写</label>
+      </div>
+
+      <div id="onlineFields">
+        <div class="field">
+          <label for="playerName">玩家名 <span class="req">*</span></label>
+          <div class="row">
+            <input id="playerName" type="text" maxlength="16" spellcheck="false" placeholder="例如 meng201229">
+            <button type="submit" id="lookupBtn" class="btn">查询</button>
+          </div>
+          <p class="error" id="playerNameErr"></p>
+        </div>
+
+        <div id="skinStatus" class="skin-status" aria-live="polite"></div>
+
+        <div class="field">
+          <label class="check"><input type="checkbox" id="includeSig" checked> 附带签名（signature）</label>
+        </div>
+
+        <details>
+          <summary>高级：使用 Mojang 官方接口</summary>
+          <label class="check"><input type="checkbox" id="useMojang"> 经跨域代理请求 sessionserver.mojang.com</label>
+        </details>
+      </div>
+
+      <div id="manualFields" hidden>
+        <div class="field">
+          <label for="uuid">玩家 UUID <span class="req">*</span></label>
+          <input id="uuid" type="text" spellcheck="false" placeholder="32 位十六进制">
+          <p class="error" id="uuidErr"></p>
+        </div>
+        <div class="field">
+          <label for="texValue">textures 值（value） <span class="req">*</span></label>
+          <input id="texValue" type="text" spellcheck="false" placeholder="Base64">
+          <p class="error" id="texValueErr"></p>
+        </div>
+        <div class="field">
+          <label for="texSignature">签名（signature）</label>
+          <input id="texSignature" type="text" spellcheck="false" placeholder="可选">
+          <p class="error" id="texSignatureErr"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>模型名称</h2></div>
+      <div class="field">
+        <label for="cname">自定义名称</label>
+        <div class="row">
+          <input id="cname" type="text" placeholder="可选">
+          <button type="button" id="usePlayerName" class="btn">填入玩家名</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>姿态与朝向</h2></div>
+      <div class="field">
+        <label for="pose">姿态（pose）</label>
+        <select id="pose"></select>
+      </div>
+      <div class="field">
+        <div class="grid2">
+          <div>
+            <label for="yaw">水平角度（yaw）</label>
+            <input id="yaw" type="number" step="any" value="0">
+            <p class="error" id="yawErr"></p>
+          </div>
+          <div>
+            <label for="pitch">俯仰角度（pitch）</label>
+            <input id="pitch" type="number" step="any" value="0">
+            <p class="error" id="pitchErr"></p>
+          </div>
+        </div>
+      </div>
+      <label class="check"><input type="checkbox" id="immovable"> 不可移动（immovable）</label>
+    </section>
+
+    <div class="form-actions">
+      <button type="button" id="resetBtn" class="btn">重置</button>
+    </div>
+  </form>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>生成结果</h2>
+      <span id="statusBadge" class="badge">待完善</span>
+    </div>
+    <pre id="cmd" class="cmd pending" aria-live="polite"></pre>
+    <div class="output-foot">
+      <span id="meta" class="meta"></span>
+      <button type="button" id="copyBtn" class="btn primary" disabled>复制指令</button>
+    </div>
+    <ul id="issues" class="issues"></ul>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  var POSES = [
+    ["standing", "站立（standing）"],
+    ["crouching", "潜行（crouching）"],
+    ["swimming", "游泳（swimming）"],
+    ["fall_flying", "滑翔（fall_flying）"],
+    ["sleeping", "睡觉（sleeping）"]
+  ];
+  var NAME_RE = /^[A-Za-z0-9_]{3,16}$/;
+  var UUID_RE = /^[0-9a-fA-F]{32}$/;
+  var BASE64_RE = /^[A-Za-z0-9+/]+={0,2}$/;
+  var PROXY_URL = "https://api.allorigins.win/get?url=";
+  var REQUEST_TIMEOUT = 12000;
+  var DEBOUNCE_MS = 600;
+  var CHAT_LIMIT = 256;
+
+  // 皮肤数据：status 为 idle / loading / ok / error
+  var skin = { status: "idle", uuid: "", value: "", signature: "", source: "", error: "" };
+  var fetchSeq = 0;
+  var debounceTimer = null;
+  var currentCmd = "";
+  var currentReady = false;
+
+  POSES.forEach(function (p) {
+    var opt = document.createElement("option");
+    opt.value = p[0];
+    opt.textContent = p[1];
+    $("pose").appendChild(opt);
+  });
+  $("pose").value = "swimming";
+
+  // ---------- 工具函数 ----------
+
+  function fmtFloat(n) {
+    return (Number.isInteger(n) ? n.toFixed(1) : String(n)) + "f";
+  }
+
+  // 把字符串安全地写成 SNBT 单引号字符串（转义反斜杠和单引号）
+  function snbtStr(s) {
+    return "'" + s.replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "'";
+  }
+
+  function decodeTextures(value) {
+    try {
+      var j = JSON.parse(atob(value));
+      var t = j && j.textures && j.textures.SKIN;
+      if (!t || !t.url) return null;
+      return { url: t.url, slim: !!(t.metadata && t.metadata.model === "slim") };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function stripWs(s) {
+    return s.replace(/\s+/g, "");
+  }
+
+  // ---------- 网络请求 ----------
+
+  function requestJSON(url) {
+    return new Promise(function (resolve, reject) {
+      var ctrl = new AbortController();
+      var timer = setTimeout(function () { ctrl.abort(); }, REQUEST_TIMEOUT);
+      fetch(url, { signal: ctrl.signal }).then(function (res) {
+        return res.text();
+      }).then(function (text) {
+        var body = text;
+        try {
+          var wrapped = JSON.parse(text);
+          if (wrapped && typeof wrapped.contents === "string") body = wrapped.contents;
+        } catch (e) { /* 非 JSON 包装，按原始正文处理 */ }
+        resolve(JSON.parse(body));
+      }).catch(function (err) {
+        reject(err);
+      }).finally(function () {
+        clearTimeout(timer);
+      });
+    });
+  }
+
+  // direct 为 false 时跳过直连（目标接口已知不允许跨域）
+  function fetchJSON(url, direct) {
+    var attempts = [];
+    if (direct !== false) attempts.push(url);
+    attempts.push(PROXY_URL + encodeURIComponent(url));
+    var lastErr = null;
+    var run = function (i) {
+      if (i >= attempts.length) {
+        var msg = lastErr && /abort|timeout/i.test(String(lastErr && lastErr.name))
+          ? "请求超时"
+          : "网络请求失败";
+        return Promise.reject(new Error(msg));
+      }
+      return requestJSON(attempts[i]).catch(function (err) {
+        lastErr = err;
+        return run(i + 1);
+      });
+    };
+    return run(0);
+  }
+
+  function mapPlayerDBError(j) {
+    var text = String((j && j.code) || "") + " " + String((j && j.message) || "");
+    if (/not.?found|invalid|ProfileNotFound/i.test(text)) {
+      return new Error("未找到该玩家");
+    }
+    if (/limit|429|timeout|ReplyTimeout/i.test(text)) {
+      return new Error("查询服务繁忙，请稍后重试");
+    }
+    return new Error("查询服务返回异常");
+  }
+
+  function viaPlayerDB(name) {
+    var url = "https://playerdb.co/api/player/minecraft/" + encodeURIComponent(name);
+    return fetchJSON(url, true).then(function (j) {
+      var p = j && j.data && j.data.player;
+      if (!p) throw mapPlayerDBError(j);
+      var tex = (p.properties || []).filter(function (x) { return x.name === "textures"; })[0];
+      if (!tex || !tex.value) throw new Error("接口未返回皮肤数据");
+      return {
+        uuid: p.raw_id || String(p.id || "").replace(/-/g, ""),
+        value: tex.value,
+        signature: tex.signature || "",
+        source: "PlayerDB"
+      };
+    });
+  }
+
+  function viaMojang(name) {
+    var playerdbUrl = "https://playerdb.co/api/player/minecraft/" + encodeURIComponent(name);
+    return fetchJSON(playerdbUrl, true).then(function (j) {
+      var p = j && j.data && j.data.player;
+      if (!p) throw mapPlayerDBError(j);
+      var uuid = p.raw_id || String(p.id || "").replace(/-/g, "");
+      // 显式请求带签名的属性（官方接口默认不返回 signature）
+      var mojangUrl = "https://sessionserver.mojang.com/session/minecraft/profile/" + uuid + "?unsigned=false";
+      return fetchJSON(mojangUrl, false).then(function (profile) {
+        var tex = ((profile && profile.properties) || []).filter(function (x) { return x.name === "textures"; })[0];
+        if (!tex || !tex.value) throw new Error("接口未返回皮肤数据");
+        return { uuid: uuid, value: tex.value, signature: tex.signature || "", source: "Mojang" };
+      });
+    });
+  }
+
+  function cancelFetch() {
+    fetchSeq++;
+    skin = { status: "idle", uuid: "", value: "", signature: "", source: "", error: "" };
+  }
+
+  function lookup(name) {
+    var token = ++fetchSeq;
+    skin = { status: "loading", uuid: "", value: "", signature: "", source: "", error: "" };
+    render();
+    var task = $("useMojang").checked ? viaMojang(name) : viaPlayerDB(name);
+    task.then(function (data) {
+      if (token !== fetchSeq) return;
+      skin = { status: "ok", error: "", uuid: data.uuid, value: data.value, signature: data.signature, source: data.source };
+      render();
+    }, function (err) {
+      if (token !== fetchSeq) return;
+      skin = { status: "error", uuid: "", value: "", signature: "", source: "", error: err.message || "未知错误" };
+      render();
+    });
+  }
+
+  // ---------- 读取与校验 ----------
+
+  function readInputs() {
+    return {
+      source: document.querySelector('input[name="source"]:checked').value,
+      playerName: $("playerName").value.trim(),
+      uuid: stripWs($("uuid").value.trim()).replace(/-/g, ""),
+      texValue: stripWs($("texValue").value.trim()),
+      texSignature: stripWs($("texSignature").value.trim()),
+      cname: $("cname").value.trim(),
+      pose: $("pose").value,
+      yawRaw: $("yaw").value.trim(),
+      pitchRaw: $("pitch").value.trim(),
+      immovable: $("immovable").checked
+    };
+  }
+
+  function resolveSkin(s, issues) {
+    if (s.source === "manual") {
+      var ok = true;
+      if (!UUID_RE.test(s.uuid)) { setError("uuidErr", "UUID 需为 32 位十六进制"); ok = false; }
+      if (!BASE64_RE.test(s.texValue)) { setError("texValueErr", "需为 Base64 字符串"); ok = false; }
+      if (s.texSignature && !BASE64_RE.test(s.texSignature)) { setError("texSignatureErr", "需为 Base64 字符串"); ok = false; }
+      if (!ok) { issues.push("皮肤数据格式有误"); return null; }
+      return { uuid: s.uuid, value: s.texValue, signature: s.texSignature };
+    }
+
+    if (!s.playerName) { issues.push("请输入玩家名"); return null; }
+    if (!NAME_RE.test(s.playerName)) { issues.push("玩家名格式不正确"); return null; }
+    if (skin.status === "loading") { issues.push("正在获取皮肤数据…"); return null; }
+    if (skin.status === "error") { issues.push("皮肤数据获取失败：" + skin.error); return null; }
+    if (skin.status !== "ok") { issues.push("尚未获取皮肤数据"); return null; }
+    return { uuid: skin.uuid, value: skin.value, signature: $("includeSig").checked ? skin.signature : "" };
+  }
+
+  function setError(id, msg) {
+    var el = $(id);
+    el.textContent = msg || "";
+    var input = el.parentNode.querySelector("input");
+    if (input) input.classList.toggle("invalid", !!msg);
+  }
+
+  // ---------- 指令生成 ----------
+
+  function buildCommand(tex, s, yaw, pitch) {
+    var parts = ['id:"minecraft:mannequin"'];
+    if (s.cname) {
+      parts.push("CustomName:" + snbtStr(JSON.stringify(s.cname)) + ",CustomNameVisible:0b");
+    }
+    parts.push("Rotation:[" + fmtFloat(yaw) + "," + fmtFloat(pitch) + "]");
+    parts.push('hidden_layers:["cape"]');
+    parts.push("hide_description:1b");
+    parts.push("immovable:" + (s.immovable ? "1b" : "0b"));
+    parts.push('pose:"' + s.pose + '"');
+    var value = tex ? tex.value : "<待获取皮肤数据>";
+    var signature = tex ? tex.signature : "";
+    var prop = signature
+      ? '{name:"textures",value:"' + value + '",signature:"' + signature + '"}'
+      : '{name:"textures",value:"' + value + '"}';
+    parts.push("profile:{properties:[" + prop + "]}");
+    return "/cgive minecraft:cow_spawn_egg[minecraft:entity_data={" + parts.join(",") + "}]";
+  }
+
+  // ---------- 渲染 ----------
+
+  function renderSkinStatus(s) {
+    var el = $("skinStatus");
+    if (s.source !== "online" || skin.status === "idle") {
+      el.className = "skin-status";
+      el.textContent = "";
+      return;
+    }
+    if (skin.status === "loading") {
+      el.className = "skin-status show";
+      el.textContent = "正在获取…";
+      return;
+    }
+    if (skin.status === "error") {
+      el.className = "skin-status show err";
+      el.textContent = "获取失败：" + skin.error;
+      return;
+    }
+    var dec = decodeTextures(skin.value);
+    el.className = "skin-status show";
+    el.textContent = "";
+
+    var img = document.createElement("img");
+    img.alt = "玩家头像";
+    img.src = "https://crafatar.com/avatars/" + skin.uuid + "?size=40&overlay";
+    img.onerror = function () { img.remove(); };
+
+    var info = document.createElement("div");
+    var line1 = document.createElement("div");
+    var strong = document.createElement("strong");
+    strong.textContent = s.playerName;
+    var tag = document.createElement("span");
+    tag.className = "tag";
+    tag.textContent = dec ? (dec.slim ? " · 纤细（Alex）" : " · 经典（Steve）") : "";
+    line1.appendChild(strong);
+    line1.appendChild(tag);
+    var line2 = document.createElement("div");
+    line2.className = "meta";
+    line2.textContent = skin.uuid;
+    info.appendChild(line1);
+    info.appendChild(line2);
+
+    el.appendChild(img);
+    el.appendChild(info);
+  }
+
+  function render() {
+    var s = readInputs();
+    var issues = [];
+
+    // 内联校验
+    setError("playerNameErr", s.source === "online" && s.playerName && !NAME_RE.test(s.playerName)
+      ? "玩家名需为 3–16 位字母、数字或下划线" : "");
+    if (s.source === "manual") {
+      setError("uuidErr", "");
+      setError("texValueErr", "");
+      setError("texSignatureErr", "");
+    }
+
+    var yaw = Number(s.yawRaw);
+    var pitch = Number(s.pitchRaw);
+    var yawOk = s.yawRaw !== "" && Number.isFinite(yaw) && yaw >= -180 && yaw <= 180;
+    var pitchOk = s.pitchRaw !== "" && Number.isFinite(pitch) && pitch >= -90 && pitch <= 90;
+    setError("yawErr", yawOk ? "" : "范围为 -180 ~ 180");
+    setError("pitchErr", pitchOk ? "" : "范围为 -90 ~ 90");
+    if (!yawOk) issues.push("水平角度无效");
+    if (!pitchOk) issues.push("俯仰角度无效");
+
+    var tex = resolveSkin(s, issues);
+    var loading = skin.status === "loading" && s.source === "online" && NAME_RE.test(s.playerName);
+    var ready = !!tex && yawOk && pitchOk;
+
+    var cmd = buildCommand(tex, s, yawOk ? yaw : 0, pitchOk ? pitch : 0);
+    currentCmd = cmd;
+    currentReady = ready;
+
+    var pre = $("cmd");
+    pre.textContent = cmd;
+    pre.classList.toggle("pending", !ready);
+
+    var badge = $("statusBadge");
+    if (ready) { badge.textContent = "就绪"; badge.className = "badge ok"; }
+    else if (loading) { badge.textContent = "获取中"; badge.className = "badge loading"; }
+    else { badge.textContent = "待完善"; badge.className = "badge"; }
+
+    var meta = $("meta");
+    meta.textContent = "共 " + cmd.length + " 字符" + (cmd.length > CHAT_LIMIT ? "，超过聊天栏 256 字符上限" : "");
+    meta.classList.toggle("warn", cmd.length > CHAT_LIMIT);
+
+    $("copyBtn").disabled = !ready;
+
+    var list = $("issues");
+    list.textContent = "";
+    issues.forEach(function (msg) {
+      var li = document.createElement("li");
+      li.textContent = msg;
+      list.appendChild(li);
+    });
+
+    renderSkinStatus(s);
+  }
+
+  // ---------- 事件 ----------
+
+  function scheduleLookup() {
+    clearTimeout(debounceTimer);
+    var s = readInputs();
+    if (s.source !== "online" || !NAME_RE.test(s.playerName)) {
+      cancelFetch();
+      render();
+      return;
+    }
+    debounceTimer = setTimeout(function () { lookup(s.playerName); }, DEBOUNCE_MS);
+  }
+
+  $("form").addEventListener("input", function (e) {
+    if (e.target.id === "playerName") { scheduleLookup(); }
+    render();
+  });
+
+  $("form").addEventListener("change", function (e) {
+    var id = e.target;
+    if (id.name === "source") {
+      var manual = document.querySelector('input[name="source"]:checked').value === "manual";
+      $("onlineFields").hidden = manual;
+      $("manualFields").hidden = !manual;
+      cancelFetch();
+      if (!manual) scheduleLookup();
+    }
+    if (id.id === "useMojang") scheduleLookup();
+    render();
+  });
+
+  $("form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    clearTimeout(debounceTimer);
+    var s = readInputs();
+    if (s.source === "online" && NAME_RE.test(s.playerName)) lookup(s.playerName);
+    else render();
+  });
+
+  $("usePlayerName").addEventListener("click", function () {
+    var name = $("playerName").value.trim();
+    if (name) { $("cname").value = name; render(); }
+  });
+
+  $("resetBtn").addEventListener("click", function () {
+    clearTimeout(debounceTimer);
+    cancelFetch();
+    document.querySelector('input[name="source"][value="online"]').checked = true;
+    $("onlineFields").hidden = false;
+    $("manualFields").hidden = true;
+    $("useMojang").checked = false;
+    $("includeSig").checked = true;
+    $("playerName").value = "";
+    $("uuid").value = "";
+    $("texValue").value = "";
+    $("texSignature").value = "";
+    $("cname").value = "";
+    $("pose").value = "swimming";
+    $("yaw").value = "0";
+    $("pitch").value = "0";
+    $("immovable").checked = false;
+    render();
+  });
+
+  $("copyBtn").addEventListener("click", function () {
+    if (!currentReady || !currentCmd) return;
+    var btn = $("copyBtn");
+    var done = function () {
+      var original = btn.textContent;
+      btn.textContent = "已复制";
+      setTimeout(function () { btn.textContent = original; }, 1600);
+    };
+    var fallback = function () {
+      var ta = document.createElement("textarea");
+      ta.value = currentCmd;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand("copy");
+      ta.remove();
+      if (!ok) alert("复制失败，请手动选中指令文本复制");
+      else done();
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(currentCmd).then(done, fallback);
+    } else {
+      fallback();
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
