@@ -28,6 +28,10 @@
   .topbar { background: var(--card); border-bottom: 1px solid var(--border); }
   .topbar .wrap { padding-top: 18px; padding-bottom: 18px; }
   h1 { font-size: 20px; margin: 0; font-weight: 600; }
+  .notice { background: #fff8e6; border-bottom: 1px solid #f3dfa8; color: #7a4f00; font-size: 13px; }
+  .notice .wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; padding-top: 9px; padding-bottom: 9px; }
+  .notice a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+  .notice a:hover { color: var(--text); }
 
   .layout {
     display: grid;
@@ -139,6 +143,15 @@
 </style>
 </head>
 <body>
+<div class="notice" role="note">
+  <div class="wrap">
+    <span data-i18n="reqPrefix">使用前需安装</span>
+    <a href="https://modrinth.com/mod/client-commands" target="_blank" rel="noopener noreferrer">clientcommands</a>
+    <span data-i18n="reqAnd">和</span>
+    <a href="https://www.curseforge.com/minecraft/mc-mods/longer-command-box" target="_blank" rel="noopener noreferrer">Longer Command Box</a>
+    <span data-i18n="reqSuffix">两个模组</span>
+  </div>
+</div>
 <header class="topbar">
   <div class="wrap">
     <h1 data-i18n="title">我的世界玩家模型指令生成器</h1>
@@ -260,6 +273,7 @@
   var I18N = {
     zh: {
       title: "我的世界玩家模型指令生成器",
+      reqPrefix: "使用前需安装", reqAnd: "和", reqSuffix: "两个模组",
       skinTitle: "玩家皮肤", sourceOnline: "在线获取", sourceManual: "手动填写",
       playerName: "玩家名", phPlayerName: "例如 meng201229", lookup: "查询",
       includeSig: "附带签名（signature）",
@@ -288,6 +302,7 @@
     },
     en: {
       title: "Minecraft Player Model Command Generator",
+      reqPrefix: "Requires the", reqAnd: "and", reqSuffix: "mods",
       skinTitle: "Player Skin", sourceOnline: "Online", sourceManual: "Manual",
       playerName: "Player name", phPlayerName: "e.g. meng201229", lookup: "Look up",
       includeSig: "Include signature",
