@@ -466,8 +466,9 @@
 
   function buildCommand(tex, s, yaw, pitch) {
     var parts = ['id:"minecraft:mannequin"'];
+    // 名称直接作为 SNBT 字符串写入（原脚本多包了一层 JSON 双引号，会在游戏内显示出引号）
     if (s.cname) {
-      parts.push("CustomName:" + snbtStr(JSON.stringify(s.cname)) + ",CustomNameVisible:0b");
+      parts.push("CustomName:" + snbtStr(s.cname) + ",CustomNameVisible:0b");
     }
     parts.push("Rotation:[" + fmtFloat(yaw) + "," + fmtFloat(pitch) + "]");
     parts.push('hidden_layers:["cape"]');
