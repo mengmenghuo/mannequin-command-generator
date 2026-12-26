@@ -62,7 +62,6 @@
   input.invalid { border-color: var(--danger); }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .grid2 label { display: block; font-weight: 500; margin-bottom: 6px; }
-  .grid2 .field { margin-bottom: 0; }
   .error { margin: 6px 0 0; font-size: 12px; color: var(--danger); }
   .error:empty { display: none; }
 
@@ -142,26 +141,26 @@
 <body>
 <header class="topbar">
   <div class="wrap">
-    <h1>我的世界玩家模型指令生成器</h1>
+    <h1 data-i18n="title">我的世界玩家模型指令生成器</h1>
   </div>
 </header>
 
 <main class="wrap layout">
   <form id="form" class="col" novalidate autocomplete="off">
     <section class="card">
-      <div class="card-head"><h2>玩家皮肤</h2></div>
+      <div class="card-head"><h2 data-i18n="skinTitle">玩家皮肤</h2></div>
 
-      <div class="segmented" role="radiogroup" aria-label="皮肤数据来源">
-        <label><input type="radio" name="source" value="online" checked>在线获取</label>
-        <label><input type="radio" name="source" value="manual">手动填写</label>
+      <div class="segmented" role="radiogroup" aria-label="skin source">
+        <label><input type="radio" name="source" value="online" checked><span data-i18n="sourceOnline">在线获取</span></label>
+        <label><input type="radio" name="source" value="manual"><span data-i18n="sourceManual">手动填写</span></label>
       </div>
 
       <div id="onlineFields">
         <div class="field">
-          <label for="playerName">玩家名 <span class="req">*</span></label>
+          <label for="playerName"><span data-i18n="playerName">玩家名</span> <span class="req">*</span></label>
           <div class="row">
-            <input id="playerName" type="text" maxlength="16" spellcheck="false" placeholder="例如 meng201229">
-            <button type="submit" id="lookupBtn" class="btn">查询</button>
+            <input id="playerName" type="text" maxlength="16" spellcheck="false" placeholder="例如 meng201229" data-i18n-placeholder="phPlayerName">
+            <button type="submit" id="lookupBtn" class="btn" data-i18n="lookup">查询</button>
           </div>
           <p class="error" id="playerNameErr"></p>
         </div>
@@ -169,82 +168,82 @@
         <div id="skinStatus" class="skin-status" aria-live="polite"></div>
 
         <div class="field">
-          <label class="check"><input type="checkbox" id="includeSig" checked> 附带签名（signature）</label>
+          <label class="check"><input type="checkbox" id="includeSig" checked><span data-i18n="includeSig">附带签名（signature）</span></label>
         </div>
 
         <details>
-          <summary>高级：使用 Mojang 官方接口</summary>
-          <label class="check"><input type="checkbox" id="useMojang"> 经跨域代理请求 sessionserver.mojang.com</label>
+          <summary data-i18n="advMojang">高级：使用 Mojang 官方接口</summary>
+          <label class="check"><input type="checkbox" id="useMojang"><span data-i18n="advMojangDesc">经跨域代理请求 sessionserver.mojang.com</span></label>
         </details>
       </div>
 
       <div id="manualFields" hidden>
         <div class="field">
-          <label for="uuid">玩家 UUID <span class="req">*</span></label>
-          <input id="uuid" type="text" spellcheck="false" placeholder="32 位十六进制">
+          <label for="uuid"><span data-i18n="uuid">玩家 UUID</span> <span class="req">*</span></label>
+          <input id="uuid" type="text" spellcheck="false" placeholder="32 位十六进制" data-i18n-placeholder="phUuid">
           <p class="error" id="uuidErr"></p>
         </div>
         <div class="field">
-          <label for="texValue">textures 值（value） <span class="req">*</span></label>
-          <input id="texValue" type="text" spellcheck="false" placeholder="Base64">
+          <label for="texValue"><span data-i18n="texValue">textures 值（value）</span> <span class="req">*</span></label>
+          <input id="texValue" type="text" spellcheck="false" placeholder="Base64" data-i18n-placeholder="phB64">
           <p class="error" id="texValueErr"></p>
         </div>
         <div class="field">
-          <label for="texSignature">签名（signature）</label>
-          <input id="texSignature" type="text" spellcheck="false" placeholder="可选">
+          <label for="texSignature" data-i18n="signature">签名（signature）</label>
+          <input id="texSignature" type="text" spellcheck="false" placeholder="可选" data-i18n-placeholder="phOptional">
           <p class="error" id="texSignatureErr"></p>
         </div>
       </div>
     </section>
 
     <section class="card">
-      <div class="card-head"><h2>模型名称</h2></div>
+      <div class="card-head"><h2 data-i18n="nameTitle">模型名称</h2></div>
       <div class="field">
-        <label for="cname">自定义名称</label>
+        <label for="cname" data-i18n="cname">自定义名称</label>
         <div class="row">
-          <input id="cname" type="text" placeholder="可选">
-          <button type="button" id="usePlayerName" class="btn">填入玩家名</button>
+          <input id="cname" type="text" placeholder="可选" data-i18n-placeholder="phOptional">
+          <button type="button" id="usePlayerName" class="btn" data-i18n="usePlayerName">填入玩家名</button>
         </div>
       </div>
     </section>
 
     <section class="card">
-      <div class="card-head"><h2>姿态与朝向</h2></div>
+      <div class="card-head"><h2 data-i18n="poseTitle">姿态与朝向</h2></div>
       <div class="field">
-        <label for="pose">姿态（pose）</label>
+        <label for="pose" data-i18n="pose">姿态（pose）</label>
         <select id="pose"></select>
       </div>
       <div class="field">
         <div class="grid2">
           <div>
-            <label for="yaw">水平角度（yaw）</label>
+            <label for="yaw" data-i18n="yaw">水平角度（yaw）</label>
             <input id="yaw" type="number" step="any" value="0">
             <p class="error" id="yawErr"></p>
           </div>
           <div>
-            <label for="pitch">俯仰角度（pitch）</label>
+            <label for="pitch" data-i18n="pitch">俯仰角度（pitch）</label>
             <input id="pitch" type="number" step="any" value="0">
             <p class="error" id="pitchErr"></p>
           </div>
         </div>
       </div>
-      <label class="check"><input type="checkbox" id="immovable"> 不可移动（immovable）</label>
+      <label class="check"><input type="checkbox" id="immovable"><span data-i18n="immovable">不可移动（immovable）</span></label>
     </section>
 
     <div class="form-actions">
-      <button type="button" id="resetBtn" class="btn">重置</button>
+      <button type="button" id="resetBtn" class="btn" data-i18n="reset">重置</button>
     </div>
   </form>
 
   <section class="card">
     <div class="card-head">
-      <h2>生成结果</h2>
+      <h2 data-i18n="resultTitle">生成结果</h2>
       <span id="statusBadge" class="badge">待完善</span>
     </div>
     <pre id="cmd" class="cmd pending" aria-live="polite"></pre>
     <div class="output-foot">
       <span id="meta" class="meta"></span>
-      <button type="button" id="copyBtn" class="btn primary" disabled>复制指令</button>
+      <button type="button" id="copyBtn" class="btn primary" disabled data-i18n="copy">复制指令</button>
     </div>
     <ul id="issues" class="issues"></ul>
   </section>
@@ -256,13 +255,87 @@
 
   var $ = function (id) { return document.getElementById(id); };
 
-  var POSES = [
-    ["standing", "站立（standing）"],
-    ["crouching", "潜行（crouching）"],
-    ["swimming", "游泳（swimming）"],
-    ["fall_flying", "滑翔（fall_flying）"],
-    ["sleeping", "睡觉（sleeping）"]
-  ];
+  // ---------- 多语言 ----------
+
+  var I18N = {
+    zh: {
+      title: "我的世界玩家模型指令生成器",
+      skinTitle: "玩家皮肤", sourceOnline: "在线获取", sourceManual: "手动填写",
+      playerName: "玩家名", phPlayerName: "例如 meng201229", lookup: "查询",
+      includeSig: "附带签名（signature）",
+      advMojang: "高级：使用 Mojang 官方接口", advMojangDesc: "经跨域代理请求 sessionserver.mojang.com",
+      uuid: "玩家 UUID", phUuid: "32 位十六进制",
+      texValue: "textures 值（value）", phB64: "Base64",
+      signature: "签名（signature）", phOptional: "可选",
+      nameTitle: "模型名称", cname: "自定义名称", usePlayerName: "填入玩家名",
+      poseTitle: "姿态与朝向", pose: "姿态（pose）",
+      pose_standing: "站立（standing）", pose_crouching: "潜行（crouching）", pose_swimming: "游泳（swimming）",
+      pose_fall_flying: "滑翔（fall_flying）", pose_sleeping: "睡觉（sleeping）",
+      yaw: "水平角度（yaw）", pitch: "俯仰角度（pitch）", immovable: "不可移动（immovable）",
+      reset: "重置",
+      resultTitle: "生成结果", stIncomplete: "待完善", stReady: "就绪", stLoading: "获取中",
+      copy: "复制指令", copied: "已复制",
+      chars: "共 {n} 字符", chatLimit: "，超过聊天栏 256 字符上限", pending: "<待获取皮肤数据>",
+      errName: "玩家名需为 3–16 位字母、数字或下划线", errUuid: "UUID 需为 32 位十六进制", errB64: "需为 Base64 字符串",
+      errYaw: "范围为 -180 ~ 180", errPitch: "范围为 -90 ~ 90",
+      issueSkinFormat: "皮肤数据格式有误", issueNameEmpty: "请输入玩家名", issueNameInvalid: "玩家名格式不正确",
+      issueFetching: "正在获取皮肤数据…", issueFetchFailed: "皮肤数据获取失败：", issueNotFetched: "尚未获取皮肤数据",
+      issueYaw: "水平角度无效", issuePitch: "俯仰角度无效",
+      netTimeout: "请求超时", netFail: "网络请求失败", playerNotFound: "未找到该玩家",
+      busy: "查询服务繁忙，请稍后重试", serviceError: "查询服务返回异常", noSkin: "接口未返回皮肤数据",
+      fetching: "正在获取…", fetchFailed: "获取失败：", slim: " · 纤细（Alex）", classic: " · 经典（Steve）",
+      unknownError: "未知错误", copyFailed: "复制失败，请手动选中指令文本复制", avatarAlt: "玩家头像"
+    },
+    en: {
+      title: "Minecraft Player Model Command Generator",
+      skinTitle: "Player Skin", sourceOnline: "Online", sourceManual: "Manual",
+      playerName: "Player name", phPlayerName: "e.g. meng201229", lookup: "Look up",
+      includeSig: "Include signature",
+      advMojang: "Advanced: use Mojang API", advMojangDesc: "Request sessionserver.mojang.com through a CORS proxy",
+      uuid: "Player UUID", phUuid: "32 hex characters",
+      texValue: "textures value", phB64: "Base64",
+      signature: "Signature", phOptional: "optional",
+      nameTitle: "Model Name", cname: "Custom name", usePlayerName: "Use player name",
+      poseTitle: "Pose & Rotation", pose: "Pose",
+      pose_standing: "Standing (standing)", pose_crouching: "Sneaking (crouching)", pose_swimming: "Swimming (swimming)",
+      pose_fall_flying: "Gliding (fall_flying)", pose_sleeping: "Sleeping (sleeping)",
+      yaw: "Yaw", pitch: "Pitch", immovable: "Immovable",
+      reset: "Reset",
+      resultTitle: "Command", stIncomplete: "Incomplete", stReady: "Ready", stLoading: "Loading",
+      copy: "Copy command", copied: "Copied",
+      chars: "{n} characters", chatLimit: ", exceeds the 256-character chat limit", pending: "<skin data pending>",
+      errName: "Must be 3–16 letters, digits or underscores", errUuid: "UUID must be 32 hex characters", errB64: "Must be a Base64 string",
+      errYaw: "Must be between -180 and 180", errPitch: "Must be between -90 and 90",
+      issueSkinFormat: "Invalid skin data", issueNameEmpty: "Enter a player name", issueNameInvalid: "Invalid player name",
+      issueFetching: "Fetching skin data…", issueFetchFailed: "Failed to fetch skin data: ", issueNotFetched: "Skin data not fetched yet",
+      issueYaw: "Invalid yaw", issuePitch: "Invalid pitch",
+      netTimeout: "Request timed out", netFail: "Network request failed", playerNotFound: "Player not found",
+      busy: "Lookup service busy, please try again later", serviceError: "Lookup service error", noSkin: "No skin data returned",
+      fetching: "Fetching…", fetchFailed: "Failed: ", slim: " · Slim (Alex)", classic: " · Classic (Steve)",
+      unknownError: "Unknown error", copyFailed: "Copy failed. Please select the command text and copy it manually.", avatarAlt: "Player avatar"
+    }
+  };
+
+  // 按浏览器首选语言选择：英语显示英文，其他语言显示中文
+  var LANG = (function () {
+    var list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""];
+    return /^en(-|_|$)/i.test(String(list[0]).trim()) ? "en" : "zh";
+  })();
+  var T = I18N[LANG];
+  function t(key) { return T[key]; }
+
+  function applyStaticText() {
+    document.title = t("title");
+    document.documentElement.lang = LANG === "en" ? "en" : "zh-CN";
+    var nodes = document.querySelectorAll("[data-i18n]");
+    for (var i = 0; i < nodes.length; i++) nodes[i].textContent = t(nodes[i].getAttribute("data-i18n"));
+    nodes = document.querySelectorAll("[data-i18n-placeholder]");
+    for (var j = 0; j < nodes.length; j++) nodes[j].placeholder = t(nodes[j].getAttribute("data-i18n-placeholder"));
+  }
+
+  // ---------- 常量与状态 ----------
+
+  var POSES = ["standing", "crouching", "swimming", "fall_flying", "sleeping"];
   var NAME_RE = /^[A-Za-z0-9_]{3,16}$/;
   var UUID_RE = /^[0-9a-fA-F]{32}$/;
   var BASE64_RE = /^[A-Za-z0-9+/]+={0,2}$/;
@@ -278,10 +351,11 @@
   var currentCmd = "";
   var currentReady = false;
 
+  applyStaticText();
   POSES.forEach(function (p) {
     var opt = document.createElement("option");
-    opt.value = p[0];
-    opt.textContent = p[1];
+    opt.value = p;
+    opt.textContent = t("pose_" + p);
     $("pose").appendChild(opt);
   });
   $("pose").value = "swimming";
@@ -300,9 +374,9 @@
   function decodeTextures(value) {
     try {
       var j = JSON.parse(atob(value));
-      var t = j && j.textures && j.textures.SKIN;
-      if (!t || !t.url) return null;
-      return { url: t.url, slim: !!(t.metadata && t.metadata.model === "slim") };
+      var sk = j && j.textures && j.textures.SKIN;
+      if (!sk || !sk.url) return null;
+      return { url: sk.url, slim: !!(sk.metadata && sk.metadata.model === "slim") };
     } catch (e) {
       return null;
     }
@@ -343,9 +417,7 @@
     var lastErr = null;
     var run = function (i) {
       if (i >= attempts.length) {
-        var msg = lastErr && /abort|timeout/i.test(String(lastErr && lastErr.name))
-          ? "请求超时"
-          : "网络请求失败";
+        var msg = lastErr && /abort|timeout/i.test(String(lastErr && lastErr.name)) ? t("netTimeout") : t("netFail");
         return Promise.reject(new Error(msg));
       }
       return requestJSON(attempts[i]).catch(function (err) {
@@ -358,13 +430,9 @@
 
   function mapPlayerDBError(j) {
     var text = String((j && j.code) || "") + " " + String((j && j.message) || "");
-    if (/not.?found|invalid|ProfileNotFound/i.test(text)) {
-      return new Error("未找到该玩家");
-    }
-    if (/limit|429|timeout|ReplyTimeout/i.test(text)) {
-      return new Error("查询服务繁忙，请稍后重试");
-    }
-    return new Error("查询服务返回异常");
+    if (/not.?found|invalid|ProfileNotFound/i.test(text)) return new Error(t("playerNotFound"));
+    if (/limit|429|timeout|ReplyTimeout/i.test(text)) return new Error(t("busy"));
+    return new Error(t("serviceError"));
   }
 
   function viaPlayerDB(name) {
@@ -373,7 +441,7 @@
       var p = j && j.data && j.data.player;
       if (!p) throw mapPlayerDBError(j);
       var tex = (p.properties || []).filter(function (x) { return x.name === "textures"; })[0];
-      if (!tex || !tex.value) throw new Error("接口未返回皮肤数据");
+      if (!tex || !tex.value) throw new Error(t("noSkin"));
       return {
         uuid: p.raw_id || String(p.id || "").replace(/-/g, ""),
         value: tex.value,
@@ -393,7 +461,7 @@
       var mojangUrl = "https://sessionserver.mojang.com/session/minecraft/profile/" + uuid + "?unsigned=false";
       return fetchJSON(mojangUrl, false).then(function (profile) {
         var tex = ((profile && profile.properties) || []).filter(function (x) { return x.name === "textures"; })[0];
-        if (!tex || !tex.value) throw new Error("接口未返回皮肤数据");
+        if (!tex || !tex.value) throw new Error(t("noSkin"));
         return { uuid: uuid, value: tex.value, signature: tex.signature || "", source: "Mojang" };
       });
     });
@@ -415,7 +483,7 @@
       render();
     }, function (err) {
       if (token !== fetchSeq) return;
-      skin = { status: "error", uuid: "", value: "", signature: "", source: "", error: err.message || "未知错误" };
+      skin = { status: "error", uuid: "", value: "", signature: "", source: "", error: err.message || t("unknownError") };
       render();
     });
   }
@@ -440,18 +508,18 @@
   function resolveSkin(s, issues) {
     if (s.source === "manual") {
       var ok = true;
-      if (!UUID_RE.test(s.uuid)) { setError("uuidErr", "UUID 需为 32 位十六进制"); ok = false; }
-      if (!BASE64_RE.test(s.texValue)) { setError("texValueErr", "需为 Base64 字符串"); ok = false; }
-      if (s.texSignature && !BASE64_RE.test(s.texSignature)) { setError("texSignatureErr", "需为 Base64 字符串"); ok = false; }
-      if (!ok) { issues.push("皮肤数据格式有误"); return null; }
+      if (!UUID_RE.test(s.uuid)) { setError("uuidErr", t("errUuid")); ok = false; }
+      if (!BASE64_RE.test(s.texValue)) { setError("texValueErr", t("errB64")); ok = false; }
+      if (s.texSignature && !BASE64_RE.test(s.texSignature)) { setError("texSignatureErr", t("errB64")); ok = false; }
+      if (!ok) { issues.push(t("issueSkinFormat")); return null; }
       return { uuid: s.uuid, value: s.texValue, signature: s.texSignature };
     }
 
-    if (!s.playerName) { issues.push("请输入玩家名"); return null; }
-    if (!NAME_RE.test(s.playerName)) { issues.push("玩家名格式不正确"); return null; }
-    if (skin.status === "loading") { issues.push("正在获取皮肤数据…"); return null; }
-    if (skin.status === "error") { issues.push("皮肤数据获取失败：" + skin.error); return null; }
-    if (skin.status !== "ok") { issues.push("尚未获取皮肤数据"); return null; }
+    if (!s.playerName) { issues.push(t("issueNameEmpty")); return null; }
+    if (!NAME_RE.test(s.playerName)) { issues.push(t("issueNameInvalid")); return null; }
+    if (skin.status === "loading") { issues.push(t("issueFetching")); return null; }
+    if (skin.status === "error") { issues.push(t("issueFetchFailed") + skin.error); return null; }
+    if (skin.status !== "ok") { issues.push(t("issueNotFetched")); return null; }
     return { uuid: skin.uuid, value: skin.value, signature: $("includeSig").checked ? skin.signature : "" };
   }
 
@@ -475,7 +543,7 @@
     parts.push("hide_description:1b");
     parts.push("immovable:" + (s.immovable ? "1b" : "0b"));
     parts.push('pose:"' + s.pose + '"');
-    var value = tex ? tex.value : "<待获取皮肤数据>";
+    var value = tex ? tex.value : t("pending");
     var signature = tex ? tex.signature : "";
     var prop = signature
       ? '{name:"textures",value:"' + value + '",signature:"' + signature + '"}'
@@ -495,12 +563,12 @@
     }
     if (skin.status === "loading") {
       el.className = "skin-status show";
-      el.textContent = "正在获取…";
+      el.textContent = t("fetching");
       return;
     }
     if (skin.status === "error") {
       el.className = "skin-status show err";
-      el.textContent = "获取失败：" + skin.error;
+      el.textContent = t("fetchFailed") + skin.error;
       return;
     }
     var dec = decodeTextures(skin.value);
@@ -508,7 +576,7 @@
     el.textContent = "";
 
     var img = document.createElement("img");
-    img.alt = "玩家头像";
+    img.alt = t("avatarAlt");
     img.src = "https://crafatar.com/avatars/" + skin.uuid + "?size=40&overlay";
     img.onerror = function () { img.remove(); };
 
@@ -518,7 +586,7 @@
     strong.textContent = s.playerName;
     var tag = document.createElement("span");
     tag.className = "tag";
-    tag.textContent = dec ? (dec.slim ? " · 纤细（Alex）" : " · 经典（Steve）") : "";
+    tag.textContent = dec ? (dec.slim ? t("slim") : t("classic")) : "";
     line1.appendChild(strong);
     line1.appendChild(tag);
     var line2 = document.createElement("div");
@@ -536,8 +604,7 @@
     var issues = [];
 
     // 内联校验
-    setError("playerNameErr", s.source === "online" && s.playerName && !NAME_RE.test(s.playerName)
-      ? "玩家名需为 3–16 位字母、数字或下划线" : "");
+    setError("playerNameErr", s.source === "online" && s.playerName && !NAME_RE.test(s.playerName) ? t("errName") : "");
     if (s.source === "manual") {
       setError("uuidErr", "");
       setError("texValueErr", "");
@@ -548,10 +615,10 @@
     var pitch = Number(s.pitchRaw);
     var yawOk = s.yawRaw !== "" && Number.isFinite(yaw) && yaw >= -180 && yaw <= 180;
     var pitchOk = s.pitchRaw !== "" && Number.isFinite(pitch) && pitch >= -90 && pitch <= 90;
-    setError("yawErr", yawOk ? "" : "范围为 -180 ~ 180");
-    setError("pitchErr", pitchOk ? "" : "范围为 -90 ~ 90");
-    if (!yawOk) issues.push("水平角度无效");
-    if (!pitchOk) issues.push("俯仰角度无效");
+    setError("yawErr", yawOk ? "" : t("errYaw"));
+    setError("pitchErr", pitchOk ? "" : t("errPitch"));
+    if (!yawOk) issues.push(t("issueYaw"));
+    if (!pitchOk) issues.push(t("issuePitch"));
 
     var tex = resolveSkin(s, issues);
     var loading = skin.status === "loading" && s.source === "online" && NAME_RE.test(s.playerName);
@@ -566,12 +633,12 @@
     pre.classList.toggle("pending", !ready);
 
     var badge = $("statusBadge");
-    if (ready) { badge.textContent = "就绪"; badge.className = "badge ok"; }
-    else if (loading) { badge.textContent = "获取中"; badge.className = "badge loading"; }
-    else { badge.textContent = "待完善"; badge.className = "badge"; }
+    if (ready) { badge.textContent = t("stReady"); badge.className = "badge ok"; }
+    else if (loading) { badge.textContent = t("stLoading"); badge.className = "badge loading"; }
+    else { badge.textContent = t("stIncomplete"); badge.className = "badge"; }
 
     var meta = $("meta");
-    meta.textContent = "共 " + cmd.length + " 字符" + (cmd.length > CHAT_LIMIT ? "，超过聊天栏 256 字符上限" : "");
+    meta.textContent = t("chars").replace("{n}", String(cmd.length)) + (cmd.length > CHAT_LIMIT ? t("chatLimit") : "");
     meta.classList.toggle("warn", cmd.length > CHAT_LIMIT);
 
     $("copyBtn").disabled = !ready;
@@ -654,10 +721,10 @@
   $("copyBtn").addEventListener("click", function () {
     if (!currentReady || !currentCmd) return;
     var btn = $("copyBtn");
+    var label = t("copy");
     var done = function () {
-      var original = btn.textContent;
-      btn.textContent = "已复制";
-      setTimeout(function () { btn.textContent = original; }, 1600);
+      btn.textContent = t("copied");
+      setTimeout(function () { btn.textContent = label; }, 1600);
     };
     var fallback = function () {
       var ta = document.createElement("textarea");
@@ -668,7 +735,7 @@
       ta.select();
       var ok = document.execCommand("copy");
       ta.remove();
-      if (!ok) alert("复制失败，请手动选中指令文本复制");
+      if (!ok) alert(t("copyFailed"));
       else done();
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
