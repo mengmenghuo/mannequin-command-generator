@@ -218,6 +218,7 @@
           <button type="button" id="usePlayerName" class="btn" data-i18n="usePlayerName">填入玩家名</button>
         </div>
       </div>
+      <label class="check"><input type="checkbox" id="nameVisible"><span data-i18n="nameVisible">名称常显（准星无需对准模型）</span></label>
     </section>
 
     <section class="card">
@@ -282,6 +283,7 @@
       texValue: "textures 值（value）", phB64: "Base64",
       signature: "签名（signature）", phOptional: "可选",
       nameTitle: "模型名称", cname: "自定义名称", usePlayerName: "填入玩家名",
+      nameVisible: "名称常显（准星无需对准模型）",
       poseTitle: "姿态与朝向", pose: "姿态（pose）",
       pose_standing: "站立（standing）", pose_crouching: "潜行（crouching）", pose_swimming: "游泳（swimming）",
       pose_fall_flying: "滑翔（fall_flying）", pose_sleeping: "睡觉（sleeping）",
@@ -311,6 +313,7 @@
       texValue: "textures value", phB64: "Base64",
       signature: "Signature", phOptional: "optional",
       nameTitle: "Model Name", cname: "Custom name", usePlayerName: "Use player name",
+      nameVisible: "Always show name tag (no crosshair needed)",
       poseTitle: "Pose & Rotation", pose: "Pose",
       pose_standing: "Standing (standing)", pose_crouching: "Sneaking (crouching)", pose_swimming: "Swimming (swimming)",
       pose_fall_flying: "Gliding (fall_flying)", pose_sleeping: "Sleeping (sleeping)",
@@ -513,6 +516,7 @@
       texValue: stripWs($("texValue").value.trim()),
       texSignature: stripWs($("texSignature").value.trim()),
       cname: $("cname").value.trim(),
+      nameVisible: $("nameVisible").checked,
       pose: $("pose").value,
       yawRaw: $("yaw").value.trim(),
       pitchRaw: $("pitch").value.trim(),
@@ -551,7 +555,7 @@
     var parts = ['id:"minecraft:mannequin"'];
     // 名称直接作为 SNBT 字符串写入（原脚本多包了一层 JSON 双引号，会在游戏内显示出引号）
     if (s.cname) {
-      parts.push("CustomName:" + snbtStr(s.cname) + ",CustomNameVisible:0b");
+      parts.push("CustomName:" + snbtStr(s.cname) + ",CustomNameVisible:" + (s.nameVisible ? "1b" : "0b"));
     }
     parts.push("Rotation:[" + fmtFloat(yaw) + "," + fmtFloat(pitch) + "]");
     parts.push('hidden_layers:["cape"]');
@@ -726,6 +730,7 @@
     $("texValue").value = "";
     $("texSignature").value = "";
     $("cname").value = "";
+    $("nameVisible").checked = false;
     $("pose").value = "swimming";
     $("yaw").value = "0";
     $("pitch").value = "0";
